@@ -1,7 +1,7 @@
 import React,{useState,useMemo,useEffect} from 'react';
 import {motion,useScroll,useTransform,useMotionValue,animate} from 'framer-motion';
 import katex from 'katex';
-import {LineChart,Line,BarChart,Bar,XAxis,YAxis,ResponsiveContainer,ReferenceDot} from 'recharts';
+import {LineChart,Line,BarChart,Bar,Cell,XAxis,YAxis,ResponsiveContainer,ReferenceDot} from 'recharts';
 import {Database,Wrench,Cpu,Target,BarChart3,Sparkles,RotateCcw,Check,X as XIcon,ShieldCheck,CircleSlash,Scissors,Zap,ListOrdered,Gauge} from 'lucide-react';
 import {useT} from './App.jsx';
 import results from './results.json';
@@ -64,16 +64,33 @@ function Boost(){const {t,acc,red,blue}=useT();const [k,setK]=useState(0);const 
  <div className="row"><button className="p" disabled={k>=40} onClick={()=>setK(k+1)}>{t.build}</button><button onClick={()=>setK(0)}><RotateCcw size={14}/>{t.reset}</button></div></>}
 
 const F=['l=-\\big[y\\log p+(1-y)\\log(1-p)\\big],\\; p=\\sigma(F)','g=\\frac{\\partial l}{\\partial F}=p-y','h=\\frac{\\partial^2 l}{\\partial F^2}=p(1-p)','w^*=-\\frac{G}{H+\\lambda}','F_t=F_{t-1}+\\eta\\,f_t(x)'];
-function Maths(){const {t,acc,blue,red}=useT();const [i,setI]=useState(0),[p,setP]=useState(.3),[lam,setLam]=useState(1),[eta,setEta]=useState(.3);
- const mt=[[-Math.log(p),4.5,red,t.pen],[1-p,1,blue,t.gap],[p*(1-p),.25,acc,t.trust]][i]||[],w=4/(2+lam);
- const Meter=({l,v,mx,c,d=2})=><div style={{width:'min(92vw,460px)',textAlign:'left'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{l}</span><b className="k"><Num v={v} d={d}/></b></div><div style={{height:18,borderRadius:9,background:'var(--bd)'}}><motion.div style={{height:18,borderRadius:9,background:c}} animate={{width:Math.min(100,v/mx*100)+'%'}}/></div></div>;
- return <><Title>{t.s6}</Title><div className="row">{t.m.map((m,j)=><button key={j} className={i===j?'on':''} onClick={()=>setI(j)}>{m[0]}</button>)}</div>
- <p className="big" style={{fontSize:'clamp(1.4rem,3.4vw,2.4rem)',maxWidth:760}}>{t.mx[i]}</p>
- <div className="card" style={{display:'flex',flexDirection:'column',gap:14,alignItems:'center',margin:'22px 0'}}>
- {i<3&&<><p className="sub" style={{margin:0}}>{t.truth}</p><label>{t.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label><Meter l={mt[3]} v={mt[0]} mx={mt[1]} c={mt[2]}/></>}
- {i===3&&<><label>{t.lamL}: <b className="k">{lam}</b><br/><input type="range" min="0" max="10" step=".5" value={lam} onChange={e=>setLam(+e.target.value)}/></label><Meter l={t.say} v={w} mx={2} c={acc}/></>}
- {i===4&&<><label>{t.etaL}: <b className="k">{eta}</b><br/><input type="range" min=".05" max="1" step=".05" value={eta} onChange={e=>setEta(+e.target.value)}/></label><svg viewBox="0 0 300 100" width="360">{[...Array(8)].map((_,k)=><motion.rect key={k} x={k*36+4} width="28" rx="5" animate={{y:100-100*(1-(1-eta)**(k+1)),height:100*(1-(1-eta)**(k+1))}} fill={acc}/>)}</svg></>}</div>
- <details><summary style={{cursor:'pointer',color:'var(--blue)'}}>{t.fm}</summary><M f={F[i]}/></details></>}
+const FM=['l=-\\big[y\\log p+(1-y)\\log(1-p)\\big],\\quad p=\\frac{1}{1+e^{-F}}','g=p-y,\\qquad h=p\\,(1-p)','\\text{Gain}=\\tfrac12\\Big[\\tfrac{G_L^2}{H_L+\\lambda}+\\tfrac{G_R^2}{H_R+\\lambda}-\\tfrac{G^2}{H+\\lambda}\\Big]-\\gamma','w^*=-\\frac{G}{H+\\lambda}','F\\leftarrow F+\\eta\\,w'];
+const Meter=({l,v,mx,c})=><div style={{width:'min(92vw,460px)',textAlign:'left'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{l}</span><b className="k"><Num v={v}/></b></div><div style={{height:16,borderRadius:8,background:'var(--bd)'}}><motion.div style={{height:16,borderRadius:8,background:c}} animate={{width:Math.min(100,v/mx*100)+'%'}}/></div></div>;
+function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,setP]=useState(.3),[y1,setY1]=useState(1),[lam,setLam]=useState(1),[eta,setEta]=useState(.6);
+ const g=Y.map(y=>.5-y),h=Y.map(()=>.25),sm=(a,s,e)=>a.slice(s,e).reduce((u,v)=>u+v,0),G=sm(g,0,12),H=sm(h,0,12),m=t.ml;
+ const S=[...Array(11)].map((_,j)=>{const s=j+1,GL=sm(g,0,s),HL=sm(h,0,s),GR=G-GL,HR=H-HL;return {s,GL,HL,GR,HR,gain:+(.5*(GL*GL/(HL+lam)+GR*GR/(HR+lam)-G*G/(H+lam))).toFixed(3),wl:-GL/(HL+lam),wr:-GR/(HR+lam)}});
+ const b=S.reduce((a,c)=>c.gain>a.gain?c:a),P2=X.map((_,i)=>sg(eta*(i<b.s?b.wl:b.wr))),ok=P2.filter((q,i)=>(q>.5)===!!Y[i]).length,st=t.ms[k],pen=y1?-Math.log(p):-Math.log(1-p);
+ const Leaf=({n,G,H,w,c})=><div className="card" style={{minWidth:220}}><h3>{n}</h3><p className="sub" style={{margin:'4px 0',fontSize:'.9rem'}}>G = {G.toFixed(2)} · H = {H.toFixed(2)}</p><p className="big" style={{fontSize:'2.4rem',color:c}}>w = <Num v={w}/></p></div>;
+ return <><Title>{t.s6}</Title>
+ <div className="row">{t.ms.map((x,j)=><button key={j} className={k===j?'on':''} onClick={()=>setK(j)}><b>{j+1}</b> {x.n}</button>)}</div>
+ <motion.div key={k} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} className="card" style={{width:'min(96vw,900px)',display:'flex',flexDirection:'column',gap:14,alignItems:'center'}}>
+ <p className="sub" style={{margin:0,maxWidth:640}}>{st.d}</p>
+ <div style={{color:'var(--acc)',fontSize:'1.15em',maxWidth:'100%',overflowX:'auto'}}><M f={FM[k]}/></div>
+ <div className="row" style={{margin:0}}>{st.l.map(([a,d])=><span key={a} className="chip" style={{position:'static',transform:'none',whiteSpace:'normal'}}><b className="k">{a}</b> = {d}</span>)}</div>
+ {k===0&&<><div className="row" style={{margin:0}}>{t.ml.sl}: <button className={y1?'on':''} onClick={()=>setY1(1)}>{m.lf}</button><button className={!y1?'on':''} onClick={()=>setY1(0)}>{m.st}</button></div>
+  <label>{m.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label>
+  <Meter l={m.pen} v={pen} mx={4.5} c={red}/><p className="sub" style={{margin:0}}>g = p − y = <b className="k">{(p-y1).toFixed(2)}</b> · h = <b className="k">{(p*(1-p)).toFixed(2)}</b></p></>}
+ {k===1&&<><svg viewBox="0 0 600 170" width="640"><line x1="0" x2="600" y1="75" y2="75" stroke="var(--mu)"/>{X.map((x,i)=><g key={i}><motion.rect x={i*48+14} width="32" rx="5" fill={Y[i]?blue:'var(--mu)'} initial={{height:0,y:75}} animate={{height:Math.abs(g[i])*130,y:g[i]<0?75-Math.abs(g[i])*130:75}} transition={{delay:i*.05}}/><text x={i*48+30} y="160" fontSize="12" textAnchor="middle">{x}</text></g>)}</svg>
+  <p className="sub" style={{margin:0}}>▲ {m.lf} (g &lt; 0: push the score up) · ▼ {m.st} (g &gt; 0: push down) · G = <b className="k">{G.toFixed(2)}</b> · H = <b className="k">{H.toFixed(2)}</b></p></>}
+ {k===2&&<><div style={{width:'min(92vw,600px)',height:220,color:'var(--tx)'}}><ResponsiveContainer><BarChart data={S}><XAxis dataKey="s" tick={{fill:'currentColor'}}/><YAxis hide/><Bar dataKey="gain" radius={4}>{S.map(c=><Cell key={c.s} fill={c.s===b.s?acc:blue} fillOpacity={c.s===b.s?1:.45}/>)}</Bar></BarChart></ResponsiveContainer></div>
+  <label>λ = <b className="k">{lam}</b><br/><input type="range" min="0" max="10" step=".5" value={lam} onChange={e=>setLam(+e.target.value)}/></label><p className="sub" style={{margin:0}}>{m.cut} <b className="k">{b.s}</b> · {m.gn} = <b className="k">{b.gain.toFixed(3)}</b></p></>}
+ {k===3&&<><div className="row" style={{margin:0}}><Leaf n={m.left+' (≤'+b.s+')'} G={b.GL} H={b.HL} w={b.wl} c={blue}/><Leaf n={m.right+' (>'+b.s+')'} G={b.GR} H={b.HR} w={b.wr} c={acc}/></div>
+  <label>λ = <b className="k">{lam}</b><br/><input type="range" min="0" max="10" step=".5" value={lam} onChange={e=>setLam(+e.target.value)}/></label></>}
+ {k===4&&<><label>η = <b className="k">{eta}</b><br/><input type="range" min=".1" max="1" step=".05" value={eta} onChange={e=>setEta(+e.target.value)}/></label>
+  <svg viewBox="0 0 600 190" width="640">{X.map((x,i)=>{const hh=P2[i]*140,good=(P2[i]>.5)===!!Y[i];return <g key={i}><motion.rect x={i*48+14} width="32" rx="6" animate={{y:160-hh,height:hh,fill:good?acc:red}}/><circle cx={i*48+30} cy="178" r="6" fill={Y[i]?blue:'none'} stroke={Y[i]?blue:'var(--mu)'} strokeWidth="2"/></g>})}<line x1="0" x2="600" y1="90" y2="90" stroke="var(--mu)" strokeDasharray="4 6"/></svg>
+  <p className="sub" style={{margin:0}}>{m.after}: <b className="k">{ok}/12</b></p></>}
+ </motion.div>
+ <div className="row"><button disabled={!k} onClick={()=>setK(k-1)}>‹ {m.back}</button><button className="p" disabled={k>3} onClick={()=>setK(k+1)}>{m.nxt} ›</button></div></>}
 
 function Quiz(){const {t,acc}=useT();const [i,setI]=useState(0),[s,setS]=useState(0),[pk,setPk]=useState(null);const q=t.qz[i];
  if(!q)return <p className="big k">{s}/{t.qz.length} <button onClick={()=>{setI(0);setS(0);setPk(null)}}><RotateCcw size={14}/></button></p>;
