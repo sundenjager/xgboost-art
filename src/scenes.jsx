@@ -64,14 +64,16 @@ function Boost(){const {t,acc,red,blue}=useT();const [k,setK]=useState(0);const 
  <div className="row"><button className="p" disabled={k>=40} onClick={()=>setK(k+1)}>{t.build}</button><button onClick={()=>setK(0)}><RotateCcw size={14}/>{t.reset}</button></div></>}
 
 const F=['l=-\\big[y\\log p+(1-y)\\log(1-p)\\big],\\; p=\\sigma(F)','g=\\frac{\\partial l}{\\partial F}=p-y','h=\\frac{\\partial^2 l}{\\partial F^2}=p(1-p)','w^*=-\\frac{G}{H+\\lambda}','F_t=F_{t-1}+\\eta\\,f_t(x)'];
-function Maths(){const {t,acc,blue}=useT();const [i,setI]=useState(0),[f,setF]=useState(-2),[lam,setLam]=useState(1),[eta,setEta]=useState(.3);
- const p=sg(f),L=Math.log(1+Math.exp(-f)),vals=[L,p-1,p*(1-p)],d=[...Array(49)].map((_,j)=>{const z=-6+j*.25;return {z,l:Math.log(1+Math.exp(-z))}});
+function Maths(){const {t,acc,blue,red}=useT();const [i,setI]=useState(0),[p,setP]=useState(.3),[lam,setLam]=useState(1),[eta,setEta]=useState(.3);
+ const mt=[[-Math.log(p),4.5,red,t.pen],[1-p,1,blue,t.gap],[p*(1-p),.25,acc,t.trust]][i]||[],w=4/(2+lam);
+ const Meter=({l,v,mx,c,d=2})=><div style={{width:'min(92vw,460px)',textAlign:'left'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{l}</span><b className="k"><Num v={v} d={d}/></b></div><div style={{height:18,borderRadius:9,background:'var(--bd)'}}><motion.div style={{height:18,borderRadius:9,background:c}} animate={{width:Math.min(100,v/mx*100)+'%'}}/></div></div>;
  return <><Title>{t.s6}</Title><div className="row">{t.m.map((m,j)=><button key={j} className={i===j?'on':''} onClick={()=>setI(j)}>{m[0]}</button>)}</div>
- <p className="sub" style={{marginTop:0}}>{t.m[i][1]}</p><M f={F[i]}/>
- {i<3&&<div style={{width:'min(92vw,560px)'}}><ResponsiveContainer height={200}><LineChart data={d}><XAxis dataKey="z" type="number" domain={[-6,6]}/><YAxis hide/><Line dataKey="l" stroke={blue} dot={false} strokeWidth={3}/><ReferenceDot x={f} y={L} r={8} fill={acc}/></LineChart></ResponsiveContainer>
-  <input type="range" min="-6" max="6" step=".1" value={f} onChange={e=>setF(+e.target.value)}/><p className="big k"><Num v={vals[i]}/></p><p className="sub">y = 1 · F = {f.toFixed(1)}</p></div>}
- {i===3&&<div style={{width:'min(92vw,420px)'}}><p className="sub">G = −4, H = 2 (toy)</p><motion.div style={{height:26,borderRadius:13,background:acc}} animate={{width:(4/(2+lam))/2*100+'%'}}/><input type="range" min="0" max="10" step=".5" value={lam} onChange={e=>setLam(+e.target.value)}/><p>λ = {lam} → w* = <b className="k"><Num v={4/(2+lam)}/></b></p></div>}
- {i===4&&<div style={{width:'min(92vw,420px)'}}><svg viewBox="0 0 300 100">{[...Array(8)].map((_,k)=><motion.rect key={k} x={k*36+4} width="28" rx="5" animate={{y:100-100*(1-(1-eta)**(k+1)),height:100*(1-(1-eta)**(k+1))}} fill={acc}/>)}</svg><input type="range" min=".05" max="1" step=".05" value={eta} onChange={e=>setEta(+e.target.value)}/><p>η = {eta}</p></div>}</>}
+ <p className="big" style={{fontSize:'clamp(1.4rem,3.4vw,2.4rem)',maxWidth:760}}>{t.mx[i]}</p>
+ <div className="card" style={{display:'flex',flexDirection:'column',gap:14,alignItems:'center',margin:'22px 0'}}>
+ {i<3&&<><p className="sub" style={{margin:0}}>{t.truth}</p><label>{t.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label><Meter l={mt[3]} v={mt[0]} mx={mt[1]} c={mt[2]}/></>}
+ {i===3&&<><label>{t.lamL}: <b className="k">{lam}</b><br/><input type="range" min="0" max="10" step=".5" value={lam} onChange={e=>setLam(+e.target.value)}/></label><Meter l={t.say} v={w} mx={2} c={acc}/></>}
+ {i===4&&<><label>{t.etaL}: <b className="k">{eta}</b><br/><input type="range" min=".05" max="1" step=".05" value={eta} onChange={e=>setEta(+e.target.value)}/></label><svg viewBox="0 0 300 100" width="360">{[...Array(8)].map((_,k)=><motion.rect key={k} x={k*36+4} width="28" rx="5" animate={{y:100-100*(1-(1-eta)**(k+1)),height:100*(1-(1-eta)**(k+1))}} fill={acc}/>)}</svg></>}</div>
+ <details><summary style={{cursor:'pointer',color:'var(--blue)'}}>{t.fm}</summary><M f={F[i]}/></details></>}
 
 function Quiz(){const {t,acc}=useT();const [i,setI]=useState(0),[s,setS]=useState(0),[pk,setPk]=useState(null);const q=t.qz[i];
  if(!q)return <p className="big k">{s}/{t.qz.length} <button onClick={()=>{setI(0);setS(0);setPk(null)}}><RotateCcw size={14}/></button></p>;
