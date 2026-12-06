@@ -1,0 +1,178 @@
+{
+ "rows": 7043,
+ "cols": 21,
+ "churn_yes": 1869,
+ "churn_no": 5174,
+ "n_missing": 11,
+ "n_train": 5634,
+ "n_test": 1409,
+ "params": {
+  "n_estimators": 300,
+  "learning_rate": 0.05,
+  "max_depth": 4,
+  "subsample": 0.8,
+  "colsample_bytree": 0.8,
+  "reg_lambda": 1.0,
+  "eval_metric": "logloss",
+  "random_state": 42
+ },
+ "preview": [
+  [
+   "7590-VHVEG",
+   "Female",
+   "0",
+   "1",
+   "Month-to-month",
+   "DSL",
+   "29.85",
+   "No"
+  ],
+  [
+   "5575-GNVDE",
+   "Male",
+   "0",
+   "34",
+   "One year",
+   "DSL",
+   "56.95",
+   "No"
+  ],
+  [
+   "3668-QPYBK",
+   "Male",
+   "0",
+   "2",
+   "Month-to-month",
+   "DSL",
+   "53.85",
+   "Yes"
+  ],
+  [
+   "7795-CFOCW",
+   "Male",
+   "0",
+   "45",
+   "One year",
+   "DSL",
+   "42.3",
+   "No"
+  ],
+  [
+   "9237-HQITU",
+   "Female",
+   "0",
+   "2",
+   "Month-to-month",
+   "Fiber optic",
+   "70.7",
+   "Yes"
+  ]
+ ],
+ "preview_cols": [
+  "customerID",
+  "gender",
+  "SeniorCitizen",
+  "tenure",
+  "Contract",
+  "InternetService",
+  "MonthlyCharges",
+  "Churn"
+ ],
+ "metrics": {
+  "accuracy": 0.7984386089425124,
+  "precision": 0.6510067114093959,
+  "recall": 0.5187165775401069,
+  "f1": 0.5773809523809523,
+  "auc": 0.8410033842258906
+ },
+ "cm": [
+  [
+   931,
+   104
+  ],
+  [
+   180,
+   194
+  ]
+ ],
+ "importance": [
+  [
+   "Contract_Month-to-month",
+   0.3098108470439911
+  ],
+  [
+   "InternetService_Fiber optic",
+   0.12973803281784058
+  ],
+  [
+   "OnlineSecurity_No",
+   0.0784180611371994
+  ],
+  [
+   "Contract_Two year",
+   0.04398055002093315
+  ],
+  [
+   "InternetService_DSL",
+   0.04163454845547676
+  ],
+  [
+   "TechSupport_No",
+   0.040615521371364594
+  ],
+  [
+   "StreamingMovies_Yes",
+   0.024340344592928886
+  ],
+  [
+   "Contract_One year",
+   0.018949583172798157
+  ]
+ ],
+ "examples": [
+  {
+   "contract": "Month-to-month",
+   "tenure": 3,
+   "internet": "Fiber optic",
+   "payment": "Electronic check",
+   "support": "No",
+   "monthly": 89.45,
+   "p": 0.7186430096626282,
+   "pred": 1,
+   "actual": 1
+  },
+  {
+   "contract": "Two year",
+   "tenure": 72,
+   "internet": "Fiber optic",
+   "payment": "Credit card (automatic)",
+   "support": "Yes",
+   "monthly": 114.05,
+   "p": 0.01097505260258913,
+   "pred": 0,
+   "actual": 0
+  },
+  {
+   "contract": "One year",
+   "tenure": 41,
+   "internet": "DSL",
+   "payment": "Credit card (automatic)",
+   "support": "No",
+   "monthly": 78.35,
+   "p": 0.08491327613592148,
+   "pred": 0,
+   "actual": 0
+  },
+  {
+   "contract": "Month-to-month",
+   "tenure": 8,
+   "internet": "Fiber optic",
+   "payment": "Credit card (automatic)",
+   "support": "Yes",
+   "monthly": 100.15,
+   "p": 0.8785653710365295,
+   "pred": 1,
+   "actual": 0
+  }
+ ]
+}
