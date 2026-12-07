@@ -84,13 +84,9 @@ function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,set
  <p style={{margin:0,maxWidth:760,fontSize:'clamp(1.1rem,2.2vw,1.45rem)',color:'var(--mu)'}}>{st.d}</p>
  <div style={{color:'var(--acc)',fontSize:'clamp(1rem,2.6vw,1.6em)',maxWidth:'100%',overflowX:'auto'}}><M f={FM[K]}/></div>
  <div className="row" style={{margin:0}}>{st.l.map(([a,d])=><span key={a} className="chip" style={{position:'static',transform:'none',whiteSpace:'normal',fontSize:'1rem'}}><b className="k">{a}</b> = {d}</span>)}</div>
- {K===0&&<><Meter l={m.fit} v={fit} mx={NX*.7} c={blue}/><Meter l={m.cx} v={cx} mx={NX*.7} c={red}/><Meter l={m.tot} v={fit+cx} mx={NX*.7} c={acc}/></>}
  {K===1&&<><div className="row" style={{margin:0}}>{m.sl}: <button className={y1?'on':''} onClick={()=>setY1(1)}>{m.lf}</button><button className={!y1?'on':''} onClick={()=>setY1(0)}>{m.st}</button></div>
   <label style={{fontSize:'1.1rem'}}>{m.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label>
   <Meter l={m.pen} v={pen} mx={4.5} c={red}/><p style={{margin:0,fontSize:'1.2rem'}}>g = p − y = <b className="k">{(p-y1).toFixed(2)}</b> · h = <b className="k">{(p*(1-p)).toFixed(2)}</b></p></>}
- {K===2&&<><svg viewBox="0 0 600 175" width="900"><line x1="0" x2="600" y1="85" y2="85" stroke="var(--mu)"/>{X.map((x,i)=><g key={i}><rect x={i*SP+3} width={SP-6} rx="4" fill={Y[i]?blue:'var(--mu)'} y={g[i]<0?85-Math.abs(g[i])*75:85} height={Math.abs(g[i])*75}/><text x={i*SP+SP/2} y="172" fontSize="11" textAnchor="middle">{x}</text></g>)}</svg>
-  <Meter l="h = p(1 − p)" v={.25} mx={.25} c={acc}/>
-  <p style={{margin:0,fontSize:'1.1rem'}}>▲ {m.lf} (g &lt; 0) · ▼ {m.st} (g &gt; 0) · G = <b className="k">{G.toFixed(2)}</b> · H = <b className="k">{H.toFixed(2)}</b></p></>}
  {K===3&&<><div style={{width:'min(94vw,720px)',height:260,color:'var(--tx)'}}><ResponsiveContainer><BarChart data={S}><XAxis dataKey="s" tick={{fill:'currentColor'}}/><YAxis tick={{fill:'currentColor',fontSize:11}} width={34}/><Bar dataKey="gain" radius={4}>{S.map(c=><Cell key={c.s} fill={c.gain<=0?red:c.s===b.s?acc:blue} fillOpacity={c.s===b.s||c.gain<=0?1:.45}/>)}</Bar></BarChart></ResponsiveContainer></div>
   <div className="row" style={{margin:0}}><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/><Sl l="γ" v={gam} f={setGam} mn={0} mx={2} sp={.1}/></div>
   <p style={{margin:0,fontSize:'1.15rem'}}>{act?<>{m.cut} <b className="k">{b.s}</b> · {m.gn} = <b className="k">{b.gain.toFixed(3)}</b></>:m.prn}</p></>}
