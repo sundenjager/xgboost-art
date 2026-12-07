@@ -70,8 +70,8 @@ const FM=['\\text{Obj}=\\sum_{i} l(y_i,\\hat y_i)+\\sum_{k}\\Omega(f_k),\\quad \
 '\\text{Gain}=\\tfrac12\\Big[\\tfrac{G_L^2}{H_L+\\lambda}+\\tfrac{G_R^2}{H_R+\\lambda}-\\tfrac{G^2}{H+\\lambda}\\Big]-\\gamma',
 'w^*=-\\frac{G}{H+\\lambda}','F\\leftarrow F+\\eta\\,w','\\hat y_i=\\sum_{t=1}^{T}\\eta\\,f_t(x_i)'];
 const Meter=({l,v,mx,c})=><div style={{width:'min(92vw,520px)',textAlign:'left',fontSize:'1.1rem'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{l}</span><b className="k"><Num v={v}/></b></div><div style={{height:20,borderRadius:10,background:'var(--bd)'}}><motion.div style={{height:20,borderRadius:10,background:c}} animate={{width:Math.min(100,Math.max(0,v)/mx*100)+'%'}}/></div></div>;
-function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,setP]=useState(.3),[y1,setY1]=useState(1),[lam,setLam]=useState(1),[gam,setGam]=useState(0),[eta,setEta]=useState(.6);
- const g=Y.map(y=>.5-y),sm=(a,s,e)=>a.slice(s,e).reduce((u,v)=>u+v,0),G=sm(g,0,NX),H=NX*.25,m=t.ml;
+function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,setP]=useState(.3),[y1,setY1]=useState(1),[lam,setLam]=useState(1),[gam,setGam]=useState(0),[eta,setEta]=useState(.6),[pp,setPp]=useState(.5);
+ const g=Y.map(y=>.5-y),gg=Y.map(y=>pp-y),sm=(a,s,e)=>a.slice(s,e).reduce((u,v)=>u+v,0),G=sm(g,0,NX),H=NX*.25,m=t.ml;
  const S=[...Array(NX-1)].map((_,j)=>{const s=j+1,GL=sm(g,0,s),HL=s*.25,GR=G-GL,HR=H-HL;return {s,GL,HL,GR,HR,gain:+(.5*(GL*GL/(HL+lam)+GR*GR/(HR+lam)-G*G/(H+lam))-gam).toFixed(3),wl:-GL/(HL+lam),wr:-GR/(HR+lam)}});
  const b=S.reduce((a,c)=>c.gain>a.gain?c:a),act=b.gain>0,P2=X.map((_,i)=>sg(act?eta*(i<b.s?b.wl:b.wr):0)),ok=P2.filter((q,i)=>(q>.5)===!!Y[i]).length,st=t.ms[k],pen=y1?-Math.log(p):-Math.log(1-p);
  const fit=-P2.reduce((a,q,i)=>a+Math.log(Y[i]?q:1-q),0),cx=act?gam*2+.5*lam*(b.wl**2+b.wr**2):gam;
@@ -84,11 +84,13 @@ function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,set
  <div style={{color:'var(--acc)',fontSize:'clamp(1rem,2.6vw,1.6em)',maxWidth:'100%',overflowX:'auto'}}><M f={FM[k]}/></div>
  <div className="row" style={{margin:0}}>{st.l.map(([a,d])=><span key={a} className="chip" style={{position:'static',transform:'none',whiteSpace:'normal',fontSize:'1rem'}}><b className="k">{a}</b> = {d}</span>)}</div>
  {k===0&&<><Meter l={m.fit} v={fit} mx={NX*.7} c={blue}/><Meter l={m.cx} v={cx} mx={NX*.7} c={red}/><Meter l={m.tot} v={fit+cx} mx={NX*.7} c={acc}/><div className="row" style={{margin:0}}><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/><Sl l="γ" v={gam} f={setGam} mn={0} mx={2} sp={.1}/></div></>}
- {k===1&&<><div className="row" style={{margin:0}}>{m.sl}: <button className={y1?'on':''} onClick={()=>setY1(1)}>😟 {m.lf}</button><button className={!y1?'on':''} onClick={()=>setY1(0)}>🙂 {m.st}</button></div>
+ {k===1&&<><div className="row" style={{margin:0}}>{m.sl}: <button className={y1?'on':''} onClick={()=>setY1(1)}>{m.lf}</button><button className={!y1?'on':''} onClick={()=>setY1(0)}>{m.st}</button></div>
   <label style={{fontSize:'1.1rem'}}>{m.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label>
   <Meter l={m.pen} v={pen} mx={4.5} c={red}/><p style={{margin:0,fontSize:'1.2rem'}}>g = p − y = <b className="k">{(p-y1).toFixed(2)}</b> · h = <b className="k">{(p*(1-p)).toFixed(2)}</b></p></>}
- {k===2&&<><svg viewBox="0 0 600 175" width="900"><line x1="0" x2="600" y1="75" y2="75" stroke="var(--mu)"/>{X.map((x,i)=><g key={i}><motion.rect x={i*SP+3} width={SP-6} rx="4" fill={Y[i]?blue:'var(--mu)'} initial={{height:0,y:75}} animate={{height:Math.abs(g[i])*130,y:g[i]<0?75-Math.abs(g[i])*130:75}} transition={{delay:i*.03}}/><text x={i*SP+SP/2} y="168" fontSize="11" textAnchor="middle">{x}</text></g>)}</svg>
-  <p style={{margin:0,fontSize:'1.1rem'}}>▲ {m.lf} (g &lt; 0) · ▼ {m.st} (g &gt; 0) · G = <b className="k">{G.toFixed(2)}</b> · H = <b className="k">{H.toFixed(2)}</b></p></>}
+ {k===2&&<><Sl l={m.conf} v={pp} f={setPp} mn={.05} mx={.95} sp={.05}/>
+  <svg viewBox="0 0 600 175" width="900"><line x1="0" x2="600" y1="85" y2="85" stroke="var(--mu)"/>{X.map((x,i)=><g key={i}><motion.rect x={i*SP+3} width={SP-6} rx="4" fill={Y[i]?blue:'var(--mu)'} animate={{height:Math.abs(gg[i])*75,y:gg[i]<0?85-Math.abs(gg[i])*75:85}}/><text x={i*SP+SP/2} y="172" fontSize="11" textAnchor="middle">{x}</text></g>)}</svg>
+  <Meter l="h = p(1 − p)" v={pp*(1-pp)} mx={.25} c={acc}/>
+  <p style={{margin:0,fontSize:'1.1rem'}}>▲ {m.lf} (g &lt; 0) · ▼ {m.st} (g &gt; 0) · G = <b className="k">{gg.reduce((u,v)=>u+v,0).toFixed(2)}</b> · H = <b className="k">{(NX*pp*(1-pp)).toFixed(2)}</b></p></>}
  {k===3&&<><div style={{width:'min(94vw,720px)',height:260,color:'var(--tx)'}}><ResponsiveContainer><BarChart data={S}><XAxis dataKey="s" tick={{fill:'currentColor'}}/><YAxis tick={{fill:'currentColor',fontSize:11}} width={34}/><Bar dataKey="gain" radius={4}>{S.map(c=><Cell key={c.s} fill={c.gain<=0?red:c.s===b.s?acc:blue} fillOpacity={c.s===b.s||c.gain<=0?1:.45}/>)}</Bar></BarChart></ResponsiveContainer></div>
   <div className="row" style={{margin:0}}><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/><Sl l="γ" v={gam} f={setGam} mn={0} mx={2} sp={.1}/></div>
   <p style={{margin:0,fontSize:'1.15rem'}}>{act?<>{m.cut} <b className="k">{b.s}</b> · {m.gn} = <b className="k">{b.gain.toFixed(3)}</b></>:m.prn}</p></>}
