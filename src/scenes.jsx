@@ -22,7 +22,7 @@ function Hero({go}){const {t,acc,blue}=useT();const {scrollY}=useScroll();const 
   <motion.circle cy="167" r="13" fill={acc} animate={{cx:[52,108,52]}} transition={{repeat:Infinity,duration:3.4,ease:'easeInOut'}} style={{filter:`drop-shadow(0 0 8px ${acc})`}}/>
   <text x="35" y="205" fontSize="11">{t.stay}</text><text x="125" y="205" fontSize="11" textAnchor="end">{t.leave}</text></motion.svg>
  <h1 className="t" style={{marginTop:24}}>{t.s1[0]}<br/>{t.s1[1]}<br/><b>{t.s1[2]}</b></h1><p className="sub">{t.s1q}</p>
- <div className="row">{[...Array(14)].map((_,i)=><motion.span key={i} style={{fontSize:24}} animate={{y:[0,-10,0]}} transition={{repeat:Infinity,duration:2+i%3,delay:i*.1}}>{i%4===0?'😟':'🙂'}</motion.span>)}</div>
+ <div className="row">{[...Array(14)].map((_,i)=><motion.i key={i} style={{width:12,height:12,borderRadius:'50%',background:i%4===0?'var(--blue)':'var(--bd)'}} animate={{y:[0,-10,0]}} transition={{repeat:Infinity,duration:2+i%3,delay:i*.1}}/>)}</div>
  <button className="p" onClick={()=>go(1)}>▼</button></>}
 
 function Data(){const {t}=useT();const [c,setC]=useState(true);const ic=['📅','💵','🧾','📄','🌐','💳','🛠️'];
@@ -55,14 +55,14 @@ function sim(k,eta=.6,lam=1){let F=X.map(()=>0);for(let m=0;m<k;m++){const p=F.m
  for(let s=1;s<NX;s++){const GL=g.slice(0,s).reduce((a,b)=>a+b),HL=h.slice(0,s).reduce((a,b)=>a+b),GR=G-GL,HR=H-HL,gain=GL*GL/(HL+lam)+GR*GR/(HR+lam)-G*G/(H+lam);if(!best||gain>best.gain)best={gain,s,wl:-GL/(HL+lam),wr:-GR/(HR+lam)}}
  F=F.map((v,i)=>v+eta*(i<best.s?best.wl:best.wr))}
  const p=F.map(sg);return {p,ll:-p.reduce((a,q,i)=>a+Math.log(Y[i]?q:1-q),0)/NX,c:p.filter((q,i)=>(q>.5)===!!Y[i]).length}}
-function Boost(){const {t,acc,red}=useT();const [k,setK]=useState(0);const r=useMemo(()=>sim(k),[k]);
+function Boost(){const {t,acc,red,blue}=useT();const [k,setK]=useState(0);const r=useMemo(()=>sim(k),[k]);
  return <><Title>{t.s5}</Title><svg viewBox="0 0 600 200" width="900">{X.map((x,i)=>{const h=r.p[i]*140,ok=(r.p[i]>.5)===!!Y[i];return <g key={i}>
-  <motion.rect x={i*SP+3} width={SP-6} rx="5" animate={{y:160-h,height:h,fill:ok?acc:red}} transition={{duration:.7}}/><text x={i*SP+SP/2} y="188" fontSize="15" textAnchor="middle">{Y[i]?'😟':'🙂'}</text></g>})}
+  <motion.rect x={i*SP+3} width={SP-6} rx="5" animate={{y:160-h,height:h,fill:ok?acc:red}} transition={{duration:.7}}/><circle cx={i*SP+SP/2} cy="184" r="6" fill={Y[i]?blue:'none'} stroke={Y[i]?blue:'var(--mu)'} strokeWidth="2"/></g>})}
   <line x1="0" x2="600" y1="90" y2="90" stroke="var(--mu)" strokeDasharray="4 6"/></svg>
  <p className="sub" style={{fontSize:'.95rem'}}>{t.toy5}</p>
- <div className="row" style={{minHeight:40,maxWidth:780,gap:4}}>{[...Array(k)].map((_,i)=><motion.span key={i} initial={{scale:0,y:-24}} animate={{scale:1,y:0}} style={{fontSize:28}}>🌳</motion.span>)}</div>
+ <div className="row" style={{minHeight:40,maxWidth:780,gap:4}}>{[...Array(k)].map((_,i)=><motion.svg key={i} width="30" viewBox="0 0 24 24" initial={{scale:0,y:-24}} animate={{scale:1,y:0}}><path d="M12 2L5 11h4l-3 6h5v5h2v-5h5l-3-6h4z" fill={acc}/></motion.svg>)}</div>
  <div className="row"><span className="big k"><Num v={k} d={0}/></span><span>{t.trees}</span><span>{t.ll} <b className="k"><Num v={r.ll}/></b></span><span>{t.cor} <b className="k">{r.c}/{NX}</b></span></div>
- <div className="row"><button className="p" disabled={k>=60} onClick={()=>setK(k+1)}>{t.build}</button><button onClick={()=>setK(0)}><RotateCcw size={14}/>{t.reset}</button></div></>}
+ <div className="row"><button className="p" disabled={k>=30} onClick={()=>setK(k+1)}>{t.build}</button><button onClick={()=>setK(0)}><RotateCcw size={14}/>{t.reset}</button></div></>}
 
 const FM=['\\text{Obj}=\\sum_{i} l(y_i,\\hat y_i)+\\sum_{k}\\Omega(f_k),\\quad \\Omega(f)=\\gamma\\,T+\\tfrac12\\lambda\\sum_{j}w_j^2',
 'l=-\\big[y\\log p+(1-y)\\log(1-p)\\big],\\quad p=\\frac{1}{1+e^{-F}}',
@@ -88,13 +88,13 @@ function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,set
   <label style={{fontSize:'1.1rem'}}>{m.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label>
   <Meter l={m.pen} v={pen} mx={4.5} c={red}/><p style={{margin:0,fontSize:'1.2rem'}}>g = p − y = <b className="k">{(p-y1).toFixed(2)}</b> · h = <b className="k">{(p*(1-p)).toFixed(2)}</b></p></>}
  {k===2&&<><svg viewBox="0 0 600 175" width="900"><line x1="0" x2="600" y1="75" y2="75" stroke="var(--mu)"/>{X.map((x,i)=><g key={i}><motion.rect x={i*SP+3} width={SP-6} rx="4" fill={Y[i]?blue:'var(--mu)'} initial={{height:0,y:75}} animate={{height:Math.abs(g[i])*130,y:g[i]<0?75-Math.abs(g[i])*130:75}} transition={{delay:i*.03}}/><text x={i*SP+SP/2} y="168" fontSize="11" textAnchor="middle">{x}</text></g>)}</svg>
-  <p style={{margin:0,fontSize:'1.1rem'}}>▲ 😟 {m.lf} (g &lt; 0) · ▼ 🙂 {m.st} (g &gt; 0) · G = <b className="k">{G.toFixed(2)}</b> · H = <b className="k">{H.toFixed(2)}</b></p></>}
+  <p style={{margin:0,fontSize:'1.1rem'}}>▲ {m.lf} (g &lt; 0) · ▼ {m.st} (g &gt; 0) · G = <b className="k">{G.toFixed(2)}</b> · H = <b className="k">{H.toFixed(2)}</b></p></>}
  {k===3&&<><div style={{width:'min(94vw,720px)',height:260,color:'var(--tx)'}}><ResponsiveContainer><BarChart data={S}><XAxis dataKey="s" tick={{fill:'currentColor'}}/><YAxis tick={{fill:'currentColor',fontSize:11}} width={34}/><Bar dataKey="gain" radius={4}>{S.map(c=><Cell key={c.s} fill={c.gain<=0?red:c.s===b.s?acc:blue} fillOpacity={c.s===b.s||c.gain<=0?1:.45}/>)}</Bar></BarChart></ResponsiveContainer></div>
   <div className="row" style={{margin:0}}><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/><Sl l="γ" v={gam} f={setGam} mn={0} mx={2} sp={.1}/></div>
   <p style={{margin:0,fontSize:'1.15rem'}}>{act?<>{m.cut} <b className="k">{b.s}</b> · {m.gn} = <b className="k">{b.gain.toFixed(3)}</b></>:m.prn}</p></>}
  {k===4&&<><div className="row" style={{margin:0}}><Leaf n={m.left+' (≤'+b.s+')'} G={b.GL} H={b.HL} w={b.wl} c={blue}/><Leaf n={m.right+' (>'+b.s+')'} G={b.GR} H={b.HR} w={b.wr} c={acc}/></div><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/></>}
  {k===5&&<><Sl l="η" v={eta} f={setEta} mn={.1} mx={1} sp={.05}/>
-  <svg viewBox="0 0 600 200" width="900">{X.map((x,i)=>{const hh=P2[i]*140,good=(P2[i]>.5)===!!Y[i];return <g key={i}><motion.rect x={i*SP+3} width={SP-6} rx="5" animate={{y:160-hh,height:hh,fill:good?acc:red}}/><text x={i*SP+SP/2} y="188" fontSize="15" textAnchor="middle">{Y[i]?'😟':'🙂'}</text></g>})}<line x1="0" x2="600" y1="90" y2="90" stroke="var(--mu)" strokeDasharray="4 6"/></svg>
+  <svg viewBox="0 0 600 200" width="900">{X.map((x,i)=>{const hh=P2[i]*140,good=(P2[i]>.5)===!!Y[i];return <g key={i}><motion.rect x={i*SP+3} width={SP-6} rx="5" animate={{y:160-hh,height:hh,fill:good?acc:red}}/><circle cx={i*SP+SP/2} cy="184" r="6" fill={Y[i]?blue:'none'} stroke={Y[i]?blue:'var(--mu)'} strokeWidth="2"/></g>})}<line x1="0" x2="600" y1="90" y2="90" stroke="var(--mu)" strokeDasharray="4 6"/></svg>
   <p style={{margin:0,fontSize:'1.15rem'}}>{m.after}: <b className="k">{ok}/{NX}</b></p></>}
  {k===6&&<div className="row" style={{margin:0,fontSize:'1.3rem'}}>{m.steps.map((x,i)=><React.Fragment key={i}><span className="chip" style={{position:'static',transform:'none',fontSize:'1.2rem'}}>{x}</span>{i<5&&<span>→</span>}</React.Fragment>)}</div>}
  </motion.div>
@@ -111,11 +111,11 @@ function Why(){const {t,acc,red}=useT();const ic=[ShieldCheck,CircleSlash,Scisso
  return <><Title>{t.s7}</Title><div className="grid">{t.w.map((w,i)=>{const I=ic[i];return <motion.div key={i} className="card" whileHover={{y:-6,borderColor:acc}}><span style={{fontSize:44}}>{['🛡️','🕳️','✂️','⚡','📊','🎯'][i]}</span><h3 style={{marginTop:10}}>{w[0]}</h3><p className="sub" style={{margin:0,fontSize:'1rem'}}>{w[1]}</p></motion.div>})}</div>
  <div className="row" style={{marginTop:24}}>{t.lim.map(l=><span key={l} className="chip" style={{position:'static',transform:'none',borderColor:red}}>{l}</span>)}</div><Quiz/></>}
 
-function CodeRun({c}){const {t}=useT();const [n,setN]=useState(0);const lines=c.out.split('\n');
- const run=()=>{setN(1);const id=setInterval(()=>setN(x=>{if(x>=lines.length){clearInterval(id);return x}return x+1}),220)};
+function CodeRun({c,children}){const {t}=useT();const [st,setSt]=useState(0);
+ const run=()=>{setSt(1);setTimeout(()=>setSt(2),700)};
  return <div style={{width:'100%',marginTop:14}}><pre style={{margin:0,color:'var(--mu)',fontSize:'.74rem',maxHeight:230,overflow:'auto'}}>{c.code}</pre>
- <div className="row" style={{justifyContent:'flex-start',margin:'10px 0'}}><button className="p" onClick={run}>{t.runc}</button></div>
- {n>0&&<pre style={{background:'#0b0f14',color:'#A3FF68',padding:14,borderRadius:12,fontSize:'.8rem',margin:0,overflow:'auto'}}>{lines.slice(0,n).join('\n')}</pre>}</div>}
+ <div className="row" style={{justifyContent:'flex-start',margin:'10px 0'}}><button className="p" onClick={run} disabled={st===1}>{st===1?'…':t.runc}</button></div>
+ {st===2&&<motion.div initial={{opacity:0,y:14}} animate={{opacity:1,y:0}}>{children}</motion.div>}</div>}
 
 const R=results;const pct=v=>(v*100).toFixed(1);
 function Lab(){const {t,acc,blue,red}=useT();const [e,setE]=useState(0),[n,setN]=useState(0);const ex=R.examples[e],m=R.metrics,ic=['🗂️','🧹','🤖','🎯','📊','🔮'];
@@ -129,7 +129,7 @@ function Lab(){const {t,acc,blue,red}=useT();const [e,setE]=useState(0),[n,setN]
   <p className="sub" style={{fontSize:'.85rem',margin:0}}>🙂 No {R.churn_no} · 😟 Yes {R.churn_yes} ({pct(R.churn_yes/R.rows)}%)</p>
   <div style={{overflowX:'auto'}}><table style={{fontSize:'.72rem',marginTop:8,borderCollapse:'collapse'}}><thead><tr>{R.preview_cols.map(c=><th key={c} style={{padding:'2px 6px',textAlign:'left',color:'var(--acc)'}}>{c}</th>)}</tr></thead><tbody>{R.preview.map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j} style={{padding:'2px 6px',borderBottom:'1px solid var(--bd)',whiteSpace:'nowrap'}}>{c}</td>)}</tr>)}</tbody></table></div></div>,
  <div className="row" style={{justifyContent:'flex-start'}}>{[`${R.n_missing} ${t.blank}`,t.oh,`${R.n_train} ${t.train} / ${R.n_test} ${t.test}`,t.split].map(x=><span key={x} className="chip" style={{position:'static',transform:'none',whiteSpace:'normal'}}>{x}</span>)}</div>,
- null,
+ <div><p className="big k"><Num v={R.params.n_estimators} d={0}/> <span className="sub" style={{fontSize:'1rem'}}>{t.trees}</span></p><div className="row" style={{justifyContent:'flex-start',gap:6}}>{Object.entries(R.params).map(([k,v])=><span key={k} className="chip" style={{position:'static',transform:'none',fontSize:'.85rem'}}><b className="k">{k}</b> = {String(v)}</span>)}</div></div>,
  <div style={{width:'100%'}}>{mk.map(([k,v])=><div key={k} style={{margin:'6px 0'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{k}</span><b className="k"><Num v={v*100} d={1}/>%</b></div><motion.div style={{height:8,borderRadius:4,background:acc}} initial={{width:0}} whileInView={{width:v*100+'%'}} viewport={{once:true}} transition={{duration:1}}/></div>)}
   <div style={{display:'grid',gridTemplateColumns:'auto 1fr 1fr',gap:6,marginTop:12,textAlign:'center',fontSize:'.85rem'}}><i/><span>{t.pn} No</span><span>{t.pn} Yes</span>
   {R.cm.map((r,i)=><React.Fragment key={i}><span>{t.an} {i?'Yes':'No'}</span>{r.map((v,j)=><b key={j} style={{padding:10,borderRadius:10,background:i===j?acc:red,color:'#080B10'}}>{v}</b>)}</React.Fragment>)}</div></div>,
@@ -138,7 +138,7 @@ function Lab(){const {t,acc,blue,red}=useT();const [e,setE]=useState(0),[n,setN]
   <p className="sub" style={{fontSize:'.85rem',margin:'0 0 8px'}}>{ex.contract} · {ex.tenure} m · {ex.internet} · {ex.payment} · TechSupport: {ex.support} · ${ex.monthly}</p>
   <p>{t.pc}: <b className="k"><Num v={ex.p*100} d={1}/>%</b></p><div style={{height:10,borderRadius:5,background:'var(--bd)'}}><motion.div key={e} style={{height:10,borderRadius:5,background:ex.p>.5?red:acc}} initial={{width:0}} animate={{width:ex.p*100+'%'}}/></div>
   <p style={{marginTop:8}}>{t.mpred}: <b style={{color:ex.pred?red:acc}}>{ex.pred?'😢 '+t.leave:'😊 '+t.stay}</b> · {t.act}: <b style={{color:ex.actual?red:acc}}>{ex.actual?t.leave:t.stay}</b> {ex.pred===ex.actual?'✓':'✗'}</p></div>];
- return <><Title>{t.s8}</Title><p className="sub">{t.src}</p><div className="grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,420px),1fr))'}}>{t.lab.map((l,i)=><div key={i} className="card" style={{textAlign:'left',gridColumn:i===2?'1/-1':undefined}}><div style={{fontSize:40}}>{ic[i]}</div><h3 style={{margin:'6px 0 2px'}}>{l[0]}</h3><p className="sub" style={{fontSize:'.85rem',margin:'0 0 10px'}}>{l[1]}</p>{body[i]}<CodeRun c={LC[i]}/></div>)}</div></>}
+ return <><Title>{t.s8}</Title><p className="sub">{t.src}</p><div className="grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,420px),1fr))'}}>{t.lab.map((l,i)=><div key={i} className="card" style={{textAlign:'left',gridColumn:i===2?'1/-1':undefined}}><div style={{fontSize:40}}>{ic[i]}</div><h3 style={{margin:'6px 0 2px'}}>{l[0]}</h3><p className="sub" style={{fontSize:'.85rem',margin:'0 0 10px'}}>{l[1]}</p><CodeRun c={LC[i]}>{body[i]}</CodeRun></div>)}</div></>}
 
 function Final(){const {t,acc,red}=useT();const [c,setC]=useState({Contract:'Month-to-month',InternetService:'Fiber optic',PaymentMethod:'Electronic check',TechSupport:'No',OnlineSecurity:'No',tenure:3,MonthlyCharges:80});const [v,setV]=useState(null),[r,setR]=useState(false);
  const upd=(k,x)=>{setC({...c,[k]:x});setR(false)},p=predict(c),leave=p>.5;
