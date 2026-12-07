@@ -37,5 +37,23 @@ ex = Xte.copy(); ex['p'] = proba; ex['actual'] = yte.values; ex['pred'] = pred
 cand = ex[(ex.Contract=='Month-to-month')&(ex.tenure<12)&(ex.InternetService=='Fiber optic')&(ex.PaymentMethod=='Electronic check')&(ex.TechSupport=='No')]
 sel = pd.concat([cand.head(1), ex[ex.Contract=='Two year'].head(1), ex[(ex.Contract=='One year')].head(1), ex[(ex.Contract=='Month-to-month')&(ex.pred!=ex.actual)].head(1)])
 out['examples'] = [dict(contract=r.Contract, tenure=int(r.tenure), internet=r.InternetService, payment=r.PaymentMethod, support=r.TechSupport, monthly=float(r.MonthlyCharges), p=float(r.p), pred=int(r.pred), actual=int(r.actual)) for r in sel.itertuples()]
+out['columns'] = list(df.columns)
+b = pipe.named_steps['model'].get_booster()
+cfg = json.loads(b.save_config()); base = float(str(cfg['learner']['learner_model_param']['base_score']).strip('[]'))
+def conv(n, ch=None):
+    if 'leaf' in n: return round(n['leaf'], 5)
+    c = {k['nodeid']: k for k in n['children']}
+    return [int(n['split'][1:]), round(n['split_condition'], 5), conv(c[n['yes']]), conv(c[n['no']]), 1 if n['missing'] == n['yes'] else 0]
+trees = [conv(json.loads(t)) for t in b.get_dump(dump_format='json')]
+cats = {c: list(pipe.named_steps['pre'].named_transformers_['cat'].categories_[i]) for i, c in enumerate(cat)}
+defaults = {c: X[c].mode()[0] for c in cat}; defaults.update({c: float(X[c].median()) for c in num})
+fx = Xte.head(30)
+json.dump(dict(names=list(names), base=base, trees=trees, cats=cats, defaults=defaults, fixture=[dict(row=r._asdict() if False else {k: (v.item() if hasattr(v,'item') else v) for k, v in zip(fx.columns, r)}, p=float(p)) for r, p in zip(fx.itertuples(index=False), proba[:30])]), open('model.json','w'))
 json.dump(out, open('results.json','w'), indent=1)
-print(json.dumps({k:out[k] for k in ['rows','cols','churn_yes','n_missing','metrics','cm','importance','examples']}, indent=1))
+m = out['metrics']
+print(f"Dataset: {out['rows']} rows x {out['cols']} columns")
+print(f"Missing TotalCharges: {out['n_missing']} -> median")
+print(f"Train: {out['n_train']} | Test: {out['n_test']}")
+for k, n in [('accuracy','Accuracy '),('precision','Precision'),('recall','Recall   '),('f1','F1-score '),('auc','ROC AUC  ')]: print(f"{n}: {m[k]:.3f}")
+print('Confusion matrix:', out['cm'])
+print('Top features:', ', '.join(n for n, _ in out['importance'][:3]))
