@@ -6,7 +6,7 @@ import {Database,Wrench,Cpu,Target,BarChart3,Sparkles,RotateCcw,Check,X as XIcon
 import {useT} from './App.jsx';
 import results from './results.json';
 import {predict,cats} from './predict.js';
-import code from '../experiment/xgboost_experiment.py?raw';
+import LC from './labcode.json';
 
 const M=({f})=><div dangerouslySetInnerHTML={{__html:katex.renderToString(f,{displayMode:true,throwOnError:false})}}/>;
 function Num({v,d=2}){const mv=useMotionValue(0);const [s,setS]=useState(0);
@@ -46,10 +46,10 @@ function TreeScene(){const {t,acc,blue}=useT();const [m,setM]=useState(true),[l,
 const A='11010010110001011000',Pr='11000110100101010010';
 function Wrong(){const {t,acc,red,blue}=useT();const [run,setRun]=useState(false);const w=[...A].filter((a,i)=>a!==Pr[i]).length;
  return <><Title>{t.s4}</Title><div style={{display:'grid',gridTemplateColumns:'repeat(10,1fr)',gap:10,width:'min(90vw,580px)',margin:'30px 0'}}>
- {[...A].map((a,i)=><motion.div key={i} style={{aspectRatio:1,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'clamp(.9rem,3.4vw,1.7rem)',border:`3px solid ${a==='1'?blue:'var(--bd)'}`}} animate={{background:run?(a===Pr[i]?acc:red):'transparent',scale:run&&a!==Pr[i]?[1,1.3,1]:1}} transition={{delay:run?i*.06:0}}>{a==='1'?'😟':'🙂'}</motion.div>)}</div>
+ {[...A].map((a,i)=><motion.div key={i} style={{aspectRatio:1,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'clamp(.9rem,3.4vw,1.7rem)',border:`3px solid ${a==='1'?blue:'var(--bd)'}`}} animate={{background:run?(a===Pr[i]?acc:red):'transparent',scale:run&&a!==Pr[i]?[1,1.3,1]:1}} transition={{delay:run?i*.06:0}}/>)}</div>
  <div className="row"><button className="p" onClick={()=>setRun(!run)}>{t.run}</button>{run&&<><span className="k">{20-w} {t.right}</span><span style={{color:'var(--red)'}}>{w} {t.wrong}</span></>}</div><p className="sub">{t.toy}</p></>}
 
-const NX=20,X=[...Array(NX)].map((_,i)=>i+1),Y=[1,1,1,0,1,1,0,1,0,1,0,0,1,0,0,0,0,1,0,0],SP=600/NX,sg=z=>1/(1+Math.exp(-z));
+const NX=12,X=[...Array(NX)].map((_,i)=>i+1),Y=[1,1,0,1,1,0,1,0,0,0,1,0],SP=600/NX,sg=z=>1/(1+Math.exp(-z));
 function sim(k,eta=.6,lam=1){let F=X.map(()=>0);for(let m=0;m<k;m++){const p=F.map(sg),g=p.map((q,i)=>q-Y[i]),h=p.map(q=>q*(1-q));let best=null;
  const G=g.reduce((a,b)=>a+b),H=h.reduce((a,b)=>a+b);
  for(let s=1;s<NX;s++){const GL=g.slice(0,s).reduce((a,b)=>a+b),HL=h.slice(0,s).reduce((a,b)=>a+b),GR=G-GL,HR=H-HL,gain=GL*GL/(HL+lam)+GR*GR/(HR+lam)-G*G/(H+lam);if(!best||gain>best.gain)best={gain,s,wl:-GL/(HL+lam),wr:-GR/(HR+lam)}}
@@ -83,7 +83,7 @@ function Maths(){const {t,acc,blue,red}=useT();const [k,setK]=useState(0),[p,set
  <p style={{margin:0,maxWidth:760,fontSize:'clamp(1.1rem,2.2vw,1.45rem)',color:'var(--mu)'}}>{st.d}</p>
  <div style={{color:'var(--acc)',fontSize:'clamp(1rem,2.6vw,1.6em)',maxWidth:'100%',overflowX:'auto'}}><M f={FM[k]}/></div>
  <div className="row" style={{margin:0}}>{st.l.map(([a,d])=><span key={a} className="chip" style={{position:'static',transform:'none',whiteSpace:'normal',fontSize:'1rem'}}><b className="k">{a}</b> = {d}</span>)}</div>
- {k===0&&<><Meter l={m.fit} v={fit} mx={14} c={blue}/><Meter l={m.cx} v={cx} mx={14} c={red}/><Meter l={m.tot} v={fit+cx} mx={14} c={acc}/><div className="row" style={{margin:0}}><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/><Sl l="γ" v={gam} f={setGam} mn={0} mx={2} sp={.1}/></div></>}
+ {k===0&&<><Meter l={m.fit} v={fit} mx={NX*.7} c={blue}/><Meter l={m.cx} v={cx} mx={NX*.7} c={red}/><Meter l={m.tot} v={fit+cx} mx={NX*.7} c={acc}/><div className="row" style={{margin:0}}><Sl l="λ" v={lam} f={setLam} mn={0} mx={10} sp={.5}/><Sl l="γ" v={gam} f={setGam} mn={0} mx={2} sp={.1}/></div></>}
  {k===1&&<><div className="row" style={{margin:0}}>{m.sl}: <button className={y1?'on':''} onClick={()=>setY1(1)}>😟 {m.lf}</button><button className={!y1?'on':''} onClick={()=>setY1(0)}>🙂 {m.st}</button></div>
   <label style={{fontSize:'1.1rem'}}>{m.conf}: <b className="k">{Math.round(p*100)}%</b><br/><input type="range" min="2" max="98" value={p*100} onChange={e=>setP(e.target.value/100)}/></label>
   <Meter l={m.pen} v={pen} mx={4.5} c={red}/><p style={{margin:0,fontSize:'1.2rem'}}>g = p − y = <b className="k">{(p-y1).toFixed(2)}</b> · h = <b className="k">{(p*(1-p)).toFixed(2)}</b></p></>}
@@ -111,6 +111,12 @@ function Why(){const {t,acc,red}=useT();const ic=[ShieldCheck,CircleSlash,Scisso
  return <><Title>{t.s7}</Title><div className="grid">{t.w.map((w,i)=>{const I=ic[i];return <motion.div key={i} className="card" whileHover={{y:-6,borderColor:acc}}><span style={{fontSize:44}}>{['🛡️','🕳️','✂️','⚡','📊','🎯'][i]}</span><h3 style={{marginTop:10}}>{w[0]}</h3><p className="sub" style={{margin:0,fontSize:'1rem'}}>{w[1]}</p></motion.div>})}</div>
  <div className="row" style={{marginTop:24}}>{t.lim.map(l=><span key={l} className="chip" style={{position:'static',transform:'none',borderColor:red}}>{l}</span>)}</div><Quiz/></>}
 
+function CodeRun({c}){const {t}=useT();const [n,setN]=useState(0);const lines=c.out.split('\n');
+ const run=()=>{setN(1);const id=setInterval(()=>setN(x=>{if(x>=lines.length){clearInterval(id);return x}return x+1}),220)};
+ return <div style={{width:'100%',marginTop:14}}><pre style={{margin:0,color:'var(--mu)',fontSize:'.74rem',maxHeight:230,overflow:'auto'}}>{c.code}</pre>
+ <div className="row" style={{justifyContent:'flex-start',margin:'10px 0'}}><button className="p" onClick={run}>{t.runc}</button></div>
+ {n>0&&<pre style={{background:'#0b0f14',color:'#A3FF68',padding:14,borderRadius:12,fontSize:'.8rem',margin:0,overflow:'auto'}}>{lines.slice(0,n).join('\n')}</pre>}</div>}
+
 const R=results;const pct=v=>(v*100).toFixed(1);
 function Lab(){const {t,acc,blue,red}=useT();const [e,setE]=useState(0),[n,setN]=useState(0);const ex=R.examples[e],m=R.metrics,ic=['🗂️','🧹','🤖','🎯','📊','🔮'];
  const mk=[['accuracy',m.accuracy],['precision',m.precision],['recall',m.recall],['F1',m.f1],['AUC',m.auc]];
@@ -123,9 +129,7 @@ function Lab(){const {t,acc,blue,red}=useT();const [e,setE]=useState(0),[n,setN]
   <p className="sub" style={{fontSize:'.85rem',margin:0}}>🙂 No {R.churn_no} · 😟 Yes {R.churn_yes} ({pct(R.churn_yes/R.rows)}%)</p>
   <div style={{overflowX:'auto'}}><table style={{fontSize:'.72rem',marginTop:8,borderCollapse:'collapse'}}><thead><tr>{R.preview_cols.map(c=><th key={c} style={{padding:'2px 6px',textAlign:'left',color:'var(--acc)'}}>{c}</th>)}</tr></thead><tbody>{R.preview.map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j} style={{padding:'2px 6px',borderBottom:'1px solid var(--bd)',whiteSpace:'nowrap'}}>{c}</td>)}</tr>)}</tbody></table></div></div>,
  <div className="row" style={{justifyContent:'flex-start'}}>{[`${R.n_missing} ${t.blank}`,t.oh,`${R.n_train} ${t.train} / ${R.n_test} ${t.test}`,t.split].map(x=><span key={x} className="chip" style={{position:'static',transform:'none',whiteSpace:'normal'}}>{x}</span>)}</div>,
- <div style={{width:'100%'}}><pre style={{margin:0,color:'var(--mu)',fontSize:'.74rem',maxHeight:280,overflow:'auto'}}>{code}</pre>
-  <div className="row"><button className="p" onClick={run}>{t.runc}</button></div>
-  {n>0&&<pre style={{background:'#0b0f14',color:'#A3FF68',padding:14,borderRadius:12,fontSize:'.85rem',margin:0}}>{lines.slice(0,n).join('\n')}</pre>}</div>,
+ null,
  <div style={{width:'100%'}}>{mk.map(([k,v])=><div key={k} style={{margin:'6px 0'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{k}</span><b className="k"><Num v={v*100} d={1}/>%</b></div><motion.div style={{height:8,borderRadius:4,background:acc}} initial={{width:0}} whileInView={{width:v*100+'%'}} viewport={{once:true}} transition={{duration:1}}/></div>)}
   <div style={{display:'grid',gridTemplateColumns:'auto 1fr 1fr',gap:6,marginTop:12,textAlign:'center',fontSize:'.85rem'}}><i/><span>{t.pn} No</span><span>{t.pn} Yes</span>
   {R.cm.map((r,i)=><React.Fragment key={i}><span>{t.an} {i?'Yes':'No'}</span>{r.map((v,j)=><b key={j} style={{padding:10,borderRadius:10,background:i===j?acc:red,color:'#080B10'}}>{v}</b>)}</React.Fragment>)}</div></div>,
@@ -134,7 +138,7 @@ function Lab(){const {t,acc,blue,red}=useT();const [e,setE]=useState(0),[n,setN]
   <p className="sub" style={{fontSize:'.85rem',margin:'0 0 8px'}}>{ex.contract} · {ex.tenure} m · {ex.internet} · {ex.payment} · TechSupport: {ex.support} · ${ex.monthly}</p>
   <p>{t.pc}: <b className="k"><Num v={ex.p*100} d={1}/>%</b></p><div style={{height:10,borderRadius:5,background:'var(--bd)'}}><motion.div key={e} style={{height:10,borderRadius:5,background:ex.p>.5?red:acc}} initial={{width:0}} animate={{width:ex.p*100+'%'}}/></div>
   <p style={{marginTop:8}}>{t.mpred}: <b style={{color:ex.pred?red:acc}}>{ex.pred?'😢 '+t.leave:'😊 '+t.stay}</b> · {t.act}: <b style={{color:ex.actual?red:acc}}>{ex.actual?t.leave:t.stay}</b> {ex.pred===ex.actual?'✓':'✗'}</p></div>];
- return <><Title>{t.s8}</Title><p className="sub">{t.src}</p><div className="grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,420px),1fr))'}}>{t.lab.map((l,i)=><div key={i} className="card" style={{textAlign:'left',gridColumn:i===2?'1/-1':undefined}}><div style={{fontSize:40}}>{ic[i]}</div><h3 style={{margin:'6px 0 2px'}}>{l[0]}</h3><p className="sub" style={{fontSize:'.85rem',margin:'0 0 10px'}}>{l[1]}</p>{body[i]}</div>)}</div></>}
+ return <><Title>{t.s8}</Title><p className="sub">{t.src}</p><div className="grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,420px),1fr))'}}>{t.lab.map((l,i)=><div key={i} className="card" style={{textAlign:'left',gridColumn:i===2?'1/-1':undefined}}><div style={{fontSize:40}}>{ic[i]}</div><h3 style={{margin:'6px 0 2px'}}>{l[0]}</h3><p className="sub" style={{fontSize:'.85rem',margin:'0 0 10px'}}>{l[1]}</p>{body[i]}<CodeRun c={LC[i]}/></div>)}</div></>}
 
 function Final(){const {t,acc,red}=useT();const [c,setC]=useState({Contract:'Month-to-month',InternetService:'Fiber optic',PaymentMethod:'Electronic check',TechSupport:'No',OnlineSecurity:'No',tenure:3,MonthlyCharges:80});const [v,setV]=useState(null),[r,setR]=useState(false);
  const upd=(k,x)=>{setC({...c,[k]:x});setR(false)},p=predict(c),leave=p>.5;
@@ -143,7 +147,7 @@ function Final(){const {t,acc,red}=useT();const [c,setC]=useState({Contract:'Mon
  <div className="row"><label>tenure: <b className="k">{c.tenure}</b><br/><input type="range" min="1" max="72" value={c.tenure} onChange={e=>upd('tenure',+e.target.value)}/></label><label>MonthlyCharges: <b className="k">${c.MonthlyCharges}</b><br/><input type="range" min="20" max="120" value={c.MonthlyCharges} onChange={e=>upd('MonthlyCharges',+e.target.value)}/></label></div>
  <h3>{t.ask}</h3><div className="row"><button className={v==='s'?'on':''} onClick={()=>setV('s')}>🙂 {t.stay}</button><button className={v==='l'?'on':''} onClick={()=>setV('l')}>😢 {t.leave}</button></div>
  <button className="p" disabled={!v} onClick={()=>setR(true)}>{t.reveal}</button>
- <motion.div key={String(r)+leave} initial={{scale:.5,opacity:0}} animate={{scale:1,opacity:1}} style={{marginTop:14}}><div style={{fontSize:72}}>{r?(leave?'😢':'😊'):'🤔'}</div>{r&&<><p>{t.votes}: {v==='s'?t.stay:t.leave}</p><p>{t.pc}: <b className="k">{pct(p)}%</b></p><p className="big" style={{fontSize:'2.2rem',color:leave?red:acc}}>{t.mpred}: {leave?t.leave:t.stay}</p><p className="sub" style={{fontSize:'.85rem'}}>{t.live}</p></>}</motion.div></div>
+ <motion.div key={String(r)+leave} initial={{scale:.5,opacity:0}} animate={{scale:1,opacity:1}} style={{marginTop:14}}>{r&&<><p>{t.votes}: {v==='s'?t.stay:t.leave}</p><p>{t.pc}: <b className="k">{pct(p)}%</b></p><p className="big" style={{fontSize:'2.2rem',color:leave?red:acc}}>{t.mpred}: {leave?t.leave:t.stay}</p><p className="sub" style={{fontSize:'.85rem'}}>{t.live}</p></>}</motion.div></div>
  <p className="t" style={{fontSize:'clamp(1.6rem,5vw,3.6rem)'}}>{t.end[0]}<br/><b>{t.end[1]}</b></p></>}
 
 export function Scenes({go}){const S=[<Hero go={go}/>,<Data/>,<TreeScene/>,<Wrong/>,<Boost/>,<Maths/>,<History/>,<Kaggle/>,<Why/>,<Lab/>,<Final/>];
