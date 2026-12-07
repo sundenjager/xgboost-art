@@ -62,7 +62,7 @@ function Boost(){const {t,acc,red,blue}=useT();const [k,setK]=useState(0);const 
  <p className="sub" style={{fontSize:'.95rem'}}>{t.toy5}</p>
  <div className="row" style={{minHeight:40,maxWidth:780,gap:4}}>{[...Array(k)].map((_,i)=><motion.svg key={i} width="30" viewBox="0 0 24 24" initial={{scale:0,y:-24}} animate={{scale:1,y:0}}><path d="M12 2L5 11h4l-3 6h5v5h2v-5h5l-3-6h4z" fill={acc}/></motion.svg>)}</div>
  <div className="row"><span className="big k"><Num v={k} d={0}/></span><span>{t.trees}</span><span>{t.ll} <b className="k"><Num v={r.ll}/></b></span><span>{t.cor} <b className="k">{r.c}/{NX}</b></span></div>
- <div className="row"><button className="p" disabled={k>=30} onClick={()=>setK(k+1)}>{t.build}</button><button onClick={()=>setK(0)}><RotateCcw size={14}/>{t.reset}</button></div></>}
+ <div className="row"><button className="p" disabled={k>=40} onClick={()=>setK(k+1)}>{t.build}</button><button onClick={()=>setK(0)}><RotateCcw size={14}/>{t.reset}</button></div></>}
 
 const FM=['\\text{Obj}=\\sum_{i} l(y_i,\\hat y_i)+\\sum_{k}\\Omega(f_k),\\quad \\Omega(f)=\\gamma\\,T+\\tfrac12\\lambda\\sum_{j}w_j^2',
 'l=-\\big[y\\log p+(1-y)\\log(1-p)\\big],\\quad p=\\frac{1}{1+e^{-F}}',
