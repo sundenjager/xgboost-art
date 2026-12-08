@@ -66,7 +66,7 @@ function Boost(){const {t,acc,red,blue}=useT();const [k,setK]=useState(0);const 
 
 const FM=['\\text{Obj}=\\sum_{i} l(y_i,\\hat y_i)+\\sum_{k}\\Omega(f_k),\\quad \\Omega(f)=\\gamma\\,T+\\tfrac12\\lambda\\sum_{j}w_j^2',
 'l=-\\big[y\\log p+(1-y)\\log(1-p)\\big],\\quad p=\\frac{1}{1+e^{-F}}',
-'\\begin{gathered}g=p-y,\\quad h=p(1-p)\\\\[6pt]\\text{Obj}^{(t)}\\approx\\sum_i\\big[g_i f_t(x_i)+\\tfrac12 h_i f_t(x_i)^2\\big]+\\Omega(f_t)\\end{gathered}',
+'g=p-y,\\quad h=p(1-p)',
 '\\text{Gain}=\\tfrac12\\Big[\\tfrac{G_L^2}{H_L+\\lambda}+\\tfrac{G_R^2}{H_R+\\lambda}-\\tfrac{G^2}{H+\\lambda}\\Big]-\\gamma',
 'w^*=-\\frac{G}{H+\\lambda}','F\\leftarrow F+\\eta\\,w','\\hat y_i=\\sum_{t=1}^{T}\\eta\\,f_t(x_i)'];
 const Meter=({l,v,mx,c})=><div style={{width:'min(92vw,520px)',textAlign:'left',fontSize:'1.1rem'}}><div style={{display:'flex',justifyContent:'space-between'}}><span>{l}</span><b className="k"><Num v={v}/></b></div><div style={{height:20,borderRadius:10,background:'var(--bd)'}}><motion.div style={{height:20,borderRadius:10,background:c}} animate={{width:Math.min(100,Math.max(0,v)/mx*100)+'%'}}/></div></div>;
